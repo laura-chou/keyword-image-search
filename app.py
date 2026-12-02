@@ -396,20 +396,17 @@ def main() -> None:
         }
         div[class*="st-key-card-"] {
             border-radius: 16px;
-            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
-        }
-        div[class*="st-key-card-normal"] {
-            background: #ffffff;
-            border-color: #e4e7ec;
+            border-color: rgba(128, 128, 128, 0.28);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
         }
         div[class*="st-key-card-expiring"] {
-            background: #fffbf2;
-            border-color: #fdb022;
+            background: rgba(247, 144, 9, 0.1);
+            border-color: rgba(247, 144, 9, 0.55);
             border-left: 4px solid #f79009;
         }
         div[class*="st-key-card-expired"] {
-            background: #fff5f4;
-            border-color: #fda29b;
+            background: rgba(217, 45, 32, 0.1);
+            border-color: rgba(217, 45, 32, 0.55);
             border-left: 4px solid #d92d20;
         }
         .badge {
