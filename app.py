@@ -243,23 +243,6 @@ def main() -> None:
             color: #b54708;
             border: 1px solid #fdb022;
         }
-        .disclaimer {
-            display: flex;
-            gap: 0.6rem;
-            align-items: flex-start;
-            margin: 0 0 1.2rem;
-            padding: 0.85rem 1rem;
-            border-radius: 12px;
-            border: 1px solid rgba(247, 144, 9, 0.45);
-            border-left: 4px solid #f79009;
-            background: rgba(247, 144, 9, 0.08);
-            color: #93370d;
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-        .disclaimer strong {
-            color: #7a2e0e;
-        }
         @media (max-width: 640px) {
             div[data-testid="stHorizontalBlock"] {
                 flex-wrap: wrap;
@@ -271,9 +254,6 @@ def main() -> None:
             h1 {
                 font-size: 1.6rem !important;
             }
-            .disclaimer {
-                font-size: 0.88rem;
-            }
         }
         </style>
         """,
@@ -282,15 +262,6 @@ def main() -> None:
 
     st.title("🔍 多模態商品檢索")
     st.caption("用文字關鍵字或上傳商品圖片，快速找出最接近的商品。")
-    st.markdown(
-        """
-        <div class="disclaimer" role="note">
-            <span aria-hidden="true">⚠️</span>
-            <span><strong>免責聲明</strong>：本網頁僅為個人介面設計作品集與日常紀錄，無任何商業販售或產品推廣行為。</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
     if not PRODUCTS_PATH.exists():
         st.error("找不到資料檔 data/products.json。")
         st.stop()
