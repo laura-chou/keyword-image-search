@@ -1,5 +1,5 @@
 __pycache__/
 *.pyc
 
-# Excel 來源檔（執行時只讀 data/）
+# 舊的 Excel 來源檔（已不再使用）
 products.xlsx

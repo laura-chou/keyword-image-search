@@ -31,15 +31,15 @@ data/images/         商品圖片
 | `expiry_date` | 有效日期，例如 `2027-04-01` |
 | `image` | 圖片路徑，相對於 `data/` |
 
+新增商品：在 `products` 陣列加入一筆資料，把圖片放進 `data/images/`，並讓 `image` 指向該檔名。
+
 ## 專案結構
 
 ```
 app.py                     Streamlit 主程式，只讀 data/
 data/                      商品資料與圖片
-scripts/export_data.py     從來源試算表產生 data/
-scripts/requirements.txt   轉檔腳本用相依套件
 .streamlit/config.toml     固定淺色主題與伺服器設定
-requirements.txt           執行 app 用相依套件
+requirements.txt           相依套件
 ```
 
 ## 本機執行
@@ -50,17 +50,3 @@ streamlit run app.py
 ```
 
 首次執行會下載 CLIP 模型（約 600 MB），需要一點時間。
-
-## 更新商品資料
-
-```bash
-pip install -r scripts/requirements.txt
-python scripts/export_data.py            # 可用 --max-side、--quality 調整圖片
-```
-
-腳本會讀取專案根目錄的來源試算表（欄位順序與 `data/products.json` 相同，圖片內嵌於儲存格），
-輸出到 `data/`，完成後提交即可。
-
-## 部署
-
-部署於 Streamlit Community Cloud：Repository 選此專案、Branch 選 `main`、Main file path 填 `app.py`。

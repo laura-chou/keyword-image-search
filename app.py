@@ -34,7 +34,7 @@ def data_signature() -> tuple:
 
 @st.cache_data(show_spinner=False)
 def load_products(path_str: str, file_signature: tuple) -> pd.DataFrame:
-    """讀取 scripts/export_data.py 產生的 JSON 與對應的壓縮圖片。"""
+    """讀取 data/products.json 與對應的圖片。"""
     path = Path(path_str)
     payload = json.loads(path.read_text(encoding="utf-8"))
     records = []
@@ -263,10 +263,7 @@ def main() -> None:
     st.title("🔍 多模態商品檢索")
     st.caption("用文字關鍵字或上傳商品圖片，快速找出最接近的商品。")
     if not PRODUCTS_PATH.exists():
-        st.error(
-            "找不到資料檔 data/products.json，"
-            "請先執行 `python scripts/export_data.py` 產生。"
-        )
+        st.error("找不到資料檔 data/products.json。")
         st.stop()
 
     signature = data_signature()
