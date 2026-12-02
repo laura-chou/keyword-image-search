@@ -196,6 +196,10 @@ def render_card(row, similarity: float | None, index: int) -> None:
             render_description(row["description"])
 
 
+def clear_keyword() -> None:
+    st.session_state["keyword"] = ""
+
+
 def main() -> None:
     st.set_page_config(page_title="多模態商品檢索", page_icon="🔍", layout="wide")
     st.markdown(
@@ -277,11 +281,22 @@ def main() -> None:
 
     search_col, upload_col = st.columns([2, 1.4], gap="medium")
     with search_col:
-        keyword = st.text_input(
-            "文字關鍵字搜尋",
-            placeholder="輸入商品名稱或描述，例如：維他命 C",
-            help="不區分大小寫，模糊比對商品名稱與商品描述。",
-        )
+        input_col, clear_col = st.columns([5, 1], gap="small", vertical_alignment="bottom")
+        with input_col:
+            keyword = st.text_input(
+                "文字關鍵字搜尋",
+                key="keyword",
+                placeholder="輸入商品名稱或描述，例如：維他命 C",
+                help="不區分大小寫，模糊比對商品名稱與商品描述。",
+            )
+        with clear_col:
+            st.button(
+                "清除",
+                key="clear_keyword",
+                on_click=clear_keyword,
+                disabled=not keyword,
+                use_container_width=True,
+            )
     with upload_col:
         uploaded = st.file_uploader(
             "上傳圖片搜尋（以圖搜圖）",
