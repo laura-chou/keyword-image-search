@@ -360,8 +360,9 @@ def render_information(value: str) -> None:
         st.caption(f"更多資訊：{link}")
 
 
-def render_card(row, similarity: float | None) -> None:
-    with st.container(border=True):
+def render_card(row, similarity: float | None, index: int) -> None:
+    status = expiry_status(row["expiry_date"]) or "normal"
+    with st.container(border=True, key=f"card-{status}-{index}"):
         image_col, text_col = st.columns([1, 2.4], gap="medium")
         with image_col:
             if row["image"]:
@@ -393,8 +394,23 @@ def main() -> None:
             object-fit: cover;
             width: 100%;
         }
-        div[data-testid="stVerticalBlockBorderWrapper"] {
-            background: rgba(255, 255, 255, 0.6);
+        div[class*="st-key-card-"] {
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+        }
+        div[class*="st-key-card-normal"] {
+            background: #ffffff;
+            border-color: #e4e7ec;
+        }
+        div[class*="st-key-card-expiring"] {
+            background: #fffbf2;
+            border-color: #fdb022;
+            border-left: 4px solid #f79009;
+        }
+        div[class*="st-key-card-expired"] {
+            background: #fff5f4;
+            border-color: #fda29b;
+            border-left: 4px solid #d92d20;
         }
         .badge {
             display: inline-block;
@@ -418,41 +434,6 @@ def main() -> None:
             color: #b54708;
             border: 1px solid #fdb022;
         }
-        .expiry-legend {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.6rem;
-            margin: 0.4rem 0 1.1rem 0;
-            padding: 0.7rem 1rem;
-            border-radius: 14px;
-            background: #fffcf5;
-            border: 1px solid #f2ddb8;
-            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
-            font-size: 1rem;
-        }
-        .expiry-legend .legend-title {
-            font-weight: 700;
-            color: #7a4b12;
-            margin-right: 0.2rem;
-        }
-        .expiry-legend .badge {
-            margin-left: 0;
-            padding: 0.35rem 1rem;
-            font-size: 0.95rem;
-            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12);
-        }
-        @media (max-width: 640px) {
-            .expiry-legend {
-                padding: 0.6rem 0.8rem;
-                gap: 0.45rem;
-                font-size: 0.9rem;
-            }
-            .expiry-legend .badge {
-                padding: 0.3rem 0.75rem;
-                font-size: 0.85rem;
-            }
-        }
         @media (max-width: 640px) {
             div[data-testid="stHorizontalBlock"] {
                 flex-wrap: wrap;
@@ -472,17 +453,6 @@ def main() -> None:
 
     st.title("🔍 多模態商品檢索")
     st.caption("用文字關鍵字或上傳商品圖片，快速找出最接近的商品。")
-    st.markdown(
-        """
-        <div class="expiry-legend">
-            <span class="legend-title">⚠️ 到期標註</span>
-            <span class="badge badge-expired">已過期</span>
-            <span class="badge badge-soon">3 個月內到期</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
     if not EXCEL_PATH.exists():
         st.error(f"找不到資料檔：{EXCEL_PATH.name}，請將檔案放在專案根目錄。")
         st.stop()
@@ -522,8 +492,8 @@ def main() -> None:
             f"以圖搜圖結果：共 {len(results)} 筆，依相似度由高到低排列"
             + ("（已套用關鍵字篩選）" if keyword.strip() else "")
         )
-        for _, row in results.iterrows():
-            render_card(row, float(row["similarity"]))
+        for index, (_, row) in enumerate(results.iterrows()):
+            render_card(row, float(row["similarity"]), index)
     else:
         results = sort_by_expiry(filter_by_keyword(products, keyword))
         if keyword.strip():
@@ -532,8 +502,8 @@ def main() -> None:
             st.caption(f"全部商品：共 {len(results)} 筆，依有效日期由近到遠排列")
         if results.empty:
             st.info("查無符合條件的商品，請換個關鍵字試試。")
-        for _, row in results.iterrows():
-            render_card(row, None)
+        for index, (_, row) in enumerate(results.iterrows()):
+            render_card(row, None, index)
 
 
 if __name__ == "__main__":
