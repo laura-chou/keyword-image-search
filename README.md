@@ -1,6 +1,6 @@
-# 多模態商品檢索（Multimodal Product Search）
+# 商品雙模式檢索（Keyword & Image Search）
 
-商品目錄的 Streamlit 應用程式，提供**文字關鍵字搜尋**與**以圖搜圖**兩種檢索方式。
+商品目錄的 Streamlit 應用程式，提供**文字關鍵字搜尋**與**以圖搜圖**兩種各自獨立的檢索方式。
 
 ### 功能
 
@@ -28,6 +28,7 @@
 app.py                     Streamlit 主程式，只讀 data/
 data/                      商品資料與圖片
 .streamlit/config.toml     固定淺色主題與伺服器設定
+.devcontainer/             Dev Container 設定
 requirements.txt           相依套件
 ```
 
@@ -38,4 +39,5 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 ### Demo
-[Streamlit Community Cloud](https://multimodal-appuct-search-h2cokb2tegiuvjvnatg5xe.streamlit.app/)
+
+<https://keyword-image-search-pj8xktugshwxv4tsirix8w.streamlit.app/>

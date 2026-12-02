@@ -1,4 +1,4 @@
-"""多模態商品檢索：讀取 data/ 內的輕量商品資料，支援關鍵字與以圖搜圖。"""
+"""商品雙模式檢索：讀取 data/ 內的輕量商品資料，支援關鍵字與以圖搜圖。"""
 
 from __future__ import annotations
 
@@ -201,7 +201,7 @@ def clear_keyword() -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="多模態商品檢索", page_icon="🔍", layout="wide")
+    st.set_page_config(page_title="商品雙模式檢索", page_icon="🔍", layout="wide")
     st.markdown(
         """
         <style>
@@ -264,7 +264,7 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    st.title("🔍 多模態商品檢索")
+    st.title("🔍 商品雙模式檢索")
     st.caption("用文字關鍵字或上傳商品圖片，快速找出最接近的商品。")
     if not PRODUCTS_PATH.exists():
         st.error("找不到資料檔 data/products.json。")
