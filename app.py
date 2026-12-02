@@ -30,9 +30,19 @@ NS_REL_ID = "http://schemas.openxmlformats.org/officeDocument/2006/relationships
 NS_PKG_REL = "http://schemas.openxmlformats.org/package/2006/relationships"
 
 HEADER_ALIASES = {
-    "image": {"image", "img", "photo", "picture", "圖片", "商品圖片", "照片", "圖"},
     "name": {"name", "title", "product", "商品名稱", "名稱", "品名"},
     "description": {"description", "desc", "detail", "商品描述", "描述", "說明", "介紹"},
+    "information": {
+        "information",
+        "info",
+        "link",
+        "url",
+        "more_info",
+        "更多資訊",
+        "相關連結",
+        "連結",
+        "網址",
+    },
     "expiry_date": {
         "expiry_date",
         "expiry date",
@@ -42,8 +52,15 @@ HEADER_ALIASES = {
         "到期日",
         "保存期限",
     },
+    "image": {"image", "img", "photo", "picture", "圖片", "商品圖片", "照片", "圖"},
 }
-DEFAULT_COLUMNS = {"image": 1, "name": 2, "description": 3, "expiry_date": 4}
+DEFAULT_COLUMNS = {
+    "name": 1,
+    "description": 2,
+    "information": 3,
+    "expiry_date": 4,
+    "image": 5,
+}
 
 
 def _thumbnail(image_bytes: bytes) -> bytes:
@@ -202,6 +219,9 @@ def load_products(path_str: str, file_signature: tuple) -> pd.DataFrame:
         description = _clean_text(
             sheet.cell(row=row_index, column=columns["description"]).value
         )
+        information = _clean_text(
+            sheet.cell(row=row_index, column=columns["information"]).value
+        )
         expiry = _to_date(sheet.cell(row=row_index, column=columns["expiry_date"]).value)
         if not name and not description:
             continue
@@ -214,6 +234,7 @@ def load_products(path_str: str, file_signature: tuple) -> pd.DataFrame:
             {
                 "name": name,
                 "description": description,
+                "information": information,
                 "expiry_date": expiry,
                 "image": _thumbnail(image_bytes) if image_bytes else None,
             }
@@ -221,7 +242,7 @@ def load_products(path_str: str, file_signature: tuple) -> pd.DataFrame:
 
     workbook.close()
     return pd.DataFrame.from_records(
-        records, columns=["name", "description", "expiry_date", "image"]
+        records, columns=["name", "description", "information", "expiry_date", "image"]
     )
 
 
@@ -311,6 +332,16 @@ def format_expiry(value) -> str:
     return pd.Timestamp(value).strftime("%Y-%m-%d")
 
 
+def render_information(value: str) -> None:
+    link = value.strip()
+    if not link:
+        return
+    if re.match(r"^https?://", link, flags=re.IGNORECASE):
+        st.link_button("🔗 更多資訊", link, width="content")
+    else:
+        st.caption(f"更多資訊：{link}")
+
+
 def render_card(row, similarity: float | None) -> None:
     with st.container(border=True):
         image_col, text_col = st.columns([1, 2.4], gap="medium")
@@ -327,6 +358,7 @@ def render_card(row, similarity: float | None) -> None:
             st.markdown(meta)
             if similarity is not None:
                 st.progress(min(max(float(similarity), 0.0), 1.0))
+            render_information(row["information"])
             render_description(row["description"])
 
 
