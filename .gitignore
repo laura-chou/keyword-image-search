@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+
+# Excel 來源檔（執行時只讀 data/）
+products.xlsx

@@ -173,8 +173,8 @@ def render_information(value: str) -> None:
 
 
 def render_card(row, similarity: float | None, index: int) -> None:
-    status = expiry_status(row["expiry_date"]) or "normal"
-    with st.container(border=True, key=f"card-{status}-{index}"):
+    status = expiry_status(row["expiry_date"])
+    with st.container(border=True, key=f"card-{status or 'normal'}-{index}"):
         image_col, text_col = st.columns([1, 2.4], gap="medium")
         with image_col:
             if row["image"]:
@@ -182,7 +182,7 @@ def render_card(row, similarity: float | None, index: int) -> None:
             else:
                 st.info("沒有圖片")
         with text_col:
-            badge = EXPIRY_BADGES.get(expiry_status(row["expiry_date"]), "")
+            badge = EXPIRY_BADGES.get(status, "")
             st.markdown(
                 f"#### {row['name'] or '（未命名商品）'}{badge}", unsafe_allow_html=True
             )
