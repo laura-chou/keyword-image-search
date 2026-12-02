@@ -399,22 +399,59 @@ def main() -> None:
         .badge {
             display: inline-block;
             margin-left: 0.5rem;
-            padding: 0.15rem 0.6rem;
+            padding: 0.2rem 0.7rem;
             border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 600;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
             vertical-align: middle;
             white-space: nowrap;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
         }
         .badge-expired {
-            background: #fde8e8;
+            background: #fee4e2;
             color: #b42318;
-            border: 1px solid #f4b8b8;
+            border: 1px solid #fda29b;
         }
         .badge-soon {
-            background: #fff4e5;
+            background: #fef0c7;
             color: #b54708;
-            border: 1px solid #f7c98b;
+            border: 1px solid #fdb022;
+        }
+        .expiry-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+            margin: 0.4rem 0 1.1rem 0;
+            padding: 0.7rem 1rem;
+            border-radius: 14px;
+            background: #fffcf5;
+            border: 1px solid #f2ddb8;
+            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+            font-size: 1rem;
+        }
+        .expiry-legend .legend-title {
+            font-weight: 700;
+            color: #7a4b12;
+            margin-right: 0.2rem;
+        }
+        .expiry-legend .badge {
+            margin-left: 0;
+            padding: 0.35rem 1rem;
+            font-size: 0.95rem;
+            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12);
+        }
+        @media (max-width: 640px) {
+            .expiry-legend {
+                padding: 0.6rem 0.8rem;
+                gap: 0.45rem;
+                font-size: 0.9rem;
+            }
+            .expiry-legend .badge {
+                padding: 0.3rem 0.75rem;
+                font-size: 0.85rem;
+            }
         }
         @media (max-width: 640px) {
             div[data-testid="stHorizontalBlock"] {
@@ -435,7 +472,16 @@ def main() -> None:
 
     st.title("🔍 多模態商品檢索")
     st.caption("用文字關鍵字或上傳商品圖片，快速找出最接近的商品。")
-    st.caption("標註說明：🔴 已過期　｜　🟠 3 個月內到期")
+    st.markdown(
+        """
+        <div class="expiry-legend">
+            <span class="legend-title">⚠️ 到期標註</span>
+            <span class="badge badge-expired">已過期</span>
+            <span class="badge badge-soon">3 個月內到期</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     if not EXCEL_PATH.exists():
         st.error(f"找不到資料檔：{EXCEL_PATH.name}，請將檔案放在專案根目錄。")
