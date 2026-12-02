@@ -1,7 +1,10 @@
+# app.py 執行時需要
 streamlit
 pandas
-openpyxl
-openpyxl-image-loader
 sentence-transformers
 pillow
 scikit-learn
+
+# scripts/export_data.py（把 products.xlsx 轉成 data/）需要
+openpyxl
+openpyxl-image-loader
