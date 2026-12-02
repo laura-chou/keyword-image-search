@@ -332,6 +332,24 @@ def format_expiry(value) -> str:
     return pd.Timestamp(value).strftime("%Y-%m-%d")
 
 
+EXPIRY_BADGES = {
+    "expired": '<span class="badge badge-expired">已過期</span>',
+    "expiring": '<span class="badge badge-soon">3 個月內到期</span>',
+}
+
+
+def expiry_status(value) -> str | None:
+    if value is None or pd.isna(value):
+        return None
+    expiry = pd.Timestamp(value).normalize()
+    today = pd.Timestamp(date.today())
+    if expiry < today:
+        return "expired"
+    if expiry <= today + pd.DateOffset(months=3):
+        return "expiring"
+    return None
+
+
 def render_information(value: str) -> None:
     link = value.strip()
     if not link:
@@ -351,7 +369,10 @@ def render_card(row, similarity: float | None) -> None:
             else:
                 st.info("沒有圖片")
         with text_col:
-            st.markdown(f"#### {row['name'] or '（未命名商品）'}")
+            badge = EXPIRY_BADGES.get(expiry_status(row["expiry_date"]), "")
+            st.markdown(
+                f"#### {row['name'] or '（未命名商品）'}{badge}", unsafe_allow_html=True
+            )
             meta = f"**有效日期：** {format_expiry(row['expiry_date'])}"
             if similarity is not None:
                 meta += f" ｜ **相似度：** {similarity * 100:.1f}%"
@@ -375,6 +396,26 @@ def main() -> None:
         div[data-testid="stVerticalBlockBorderWrapper"] {
             background: rgba(255, 255, 255, 0.6);
         }
+        .badge {
+            display: inline-block;
+            margin-left: 0.5rem;
+            padding: 0.15rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        .badge-expired {
+            background: #fde8e8;
+            color: #b42318;
+            border: 1px solid #f4b8b8;
+        }
+        .badge-soon {
+            background: #fff4e5;
+            color: #b54708;
+            border: 1px solid #f7c98b;
+        }
         @media (max-width: 640px) {
             div[data-testid="stHorizontalBlock"] {
                 flex-wrap: wrap;
@@ -394,6 +435,7 @@ def main() -> None:
 
     st.title("🔍 多模態商品檢索")
     st.caption("用文字關鍵字或上傳商品圖片，快速找出最接近的商品。")
+    st.caption("標註說明：🔴 已過期　｜　🟠 3 個月內到期")
 
     if not EXCEL_PATH.exists():
         st.error(f"找不到資料檔：{EXCEL_PATH.name}，請將檔案放在專案根目錄。")
