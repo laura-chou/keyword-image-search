@@ -146,19 +146,24 @@ def format_expiry(value) -> str:
 
 EXPIRY_BADGES = {
     "expired": '<span class="badge badge-expired">已過期</span>',
-    "expiring": '<span class="badge badge-soon">3 個月內到期</span>',
+    "1month": '<span class="badge badge-1month">1 個月內到期</span>',
+    "2month": '<span class="badge badge-2month">2 個月內到期</span>',
+    "3month": '<span class="badge badge-3month">3 個月內到期</span>',
 }
 
 
 def expiry_status(value) -> str | None:
     if value is None or pd.isna(value):
         return None
-    expiry = pd.Timestamp(value).normalize()
-    today = pd.Timestamp(date.today())
-    if expiry < today:
+    remaining_days = (pd.Timestamp(value).normalize() - pd.Timestamp(date.today())).days
+    if remaining_days < 0:
         return "expired"
-    if expiry <= today + pd.DateOffset(months=3):
-        return "expiring"
+    if remaining_days <= 30:
+        return "1month"
+    if remaining_days <= 60:
+        return "2month"
+    if remaining_days <= 90:
+        return "3month"
     return None
 
 
@@ -215,15 +220,25 @@ def main() -> None:
             border-color: rgba(128, 128, 128, 0.28);
             box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
         }
-        div[class*="st-key-card-expiring"] {
+        div[class*="st-key-card-1month"] {
+            background: rgba(224, 79, 22, 0.1);
+            border-color: rgba(224, 79, 22, 0.55);
+            border-left: 4px solid #e04f16;
+        }
+        div[class*="st-key-card-2month"] {
             background: rgba(247, 144, 9, 0.1);
             border-color: rgba(247, 144, 9, 0.55);
             border-left: 4px solid #f79009;
         }
+        div[class*="st-key-card-3month"] {
+            background: rgba(253, 176, 34, 0.08);
+            border-color: rgba(253, 176, 34, 0.45);
+            border-left: 4px solid #fdb022;
+        }
         div[class*="st-key-card-expired"] {
-            background: rgba(217, 45, 32, 0.1);
-            border-color: rgba(217, 45, 32, 0.55);
-            border-left: 4px solid #d92d20;
+            background: rgba(217, 45, 32, 0.16);
+            border-color: rgba(180, 35, 24, 0.7);
+            border-left: 4px solid #b42318;
         }
         .badge {
             display: inline-block;
@@ -242,10 +257,20 @@ def main() -> None:
             color: #b42318;
             border: 1px solid #fda29b;
         }
-        .badge-soon {
+        .badge-1month {
+            background: #fee6e0;
+            color: #b93815;
+            border: 1px solid #f9b3a3;
+        }
+        .badge-2month {
             background: #fef0c7;
             color: #b54708;
             border: 1px solid #fdb022;
+        }
+        .badge-3month {
+            background: #fefbe8;
+            color: #a15c07;
+            border: 1px solid #f5d98a;
         }
         @media (max-width: 640px) {
             div[data-testid="stHorizontalBlock"] {
